@@ -35,6 +35,28 @@ header a { background: var(--deep); color: var(--ink); border-radius: 99px; padd
 #player { height: max(300px, min(56.25vw, 62vh)); }
 #chat { height: 540px; border-bottom: 4px solid var(--pink); }
 
+/* When the stream is off: this instead of an empty player, and the chat waits behind a button. */
+#off { background: radial-gradient(circle at 50% 38%, #4a2243, var(--bg) 72%); padding: 26px 18px 22px; text-align: center; }
+#off img { width: 128px; filter: saturate(.55) brightness(.82); }
+#off .nap { position: relative; display: inline-block; }
+#off .nap i { position: absolute; right: -12px; top: -4px; color: var(--sun); font-style: normal; font-weight: 700; font-size: 20px; animation: nap 3.6s ease-in-out infinite; }
+#off .nap i + i { right: -32px; top: -24px; font-size: 28px; animation-delay: .5s; }
+@keyframes nap { 0%, 100% { transform: none; opacity: .95; } 50% { transform: translateY(-6px); opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { #off .nap i { animation: none; } }
+#off h2 { font-size: 27px; font-weight: 700; margin: 10px 0 4px; }
+#off p { margin: 0 auto 16px; max-width: 340px; color: var(--dim); }
+.btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btns > * { border-radius: 99px; padding: 12px 20px; font-weight: 700; background: var(--card2); }
+.btns .pri { background: var(--pink); color: var(--deep); }
+#again { display: block; width: 100%; background: var(--green); color: #06301a; font-weight: 700; padding: 13px; }
+#strip { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px 4px; }
+#strip::-webkit-scrollbar { display: none; }
+#strip a { flex: none; width: 206px; }
+#strip img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; background: var(--card); }
+#strip b { display: block; font-weight: 600; line-height: 1.25; margin: 7px 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#strip span { display: block; margin: 0 2px; font-size: 14px; color: var(--sun); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top { display: flex; align-items: baseline; justify-content: space-between; } .top a { color: var(--dim); font-weight: 600; font-size: 15px; padding: 6px 0; }
+
 main { padding: 0 14px; max-width: 760px; margin: 0 auto; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
 .tile { border-radius: 22px; padding: 14px; min-height: 124px; display: flex; flex-direction: column; color: var(--deep); transition: transform .12s; }
@@ -53,8 +75,8 @@ h2 { font-size: 18px; font-weight: 600; margin: 24px 0 10px; }
 #add .no { background: none; color: var(--dim); padding: 10px 4px; }
 
 @media (min-width: 900px) {   /* tablets on their side + computers: chat next to the stream */
-  #watch { display: grid; grid-template-columns: 1fr 360px; }
-  #player, #chat { height: min(56vw, 72vh); }
+  #watch.on { display: grid; grid-template-columns: 1fr 360px; }
+  #watch.on #player, #watch.on #chat, #watch.old #player { height: min(56vw, 72vh); }
   .grid { grid-template-columns: repeat(4, 1fr); }
 }
 </style>
@@ -66,19 +88,27 @@ h2 { font-size: 18px; font-weight: 600; margin: 24px 0 10px; }
   <a href="https://www.twitch.tv/iamdoughnutdude" target="_blank" rel="noopener">Follow</a>
 </header>
 
+<button id="again" hidden>DoughnutDude is live now. Tap to watch.</button>
 <div id="watch">
+  <section id="off" hidden>
+    <div class="nap"><img src="logo.png" alt=""><i aria-hidden="true">z</i><i aria-hidden="true">Z</i></div>
+    <h2>DoughnutDude is offline</h2>
+    <p>Follow on Twitch, and Twitch can tell you when the stream starts.</p>
+    <div class="btns"><a class="pri" href="https://www.twitch.tv/iamdoughnutdude" target="_blank" rel="noopener">Follow on Twitch</a><button id="last" hidden>Watch the last stream</button><button id="openChat">Open the chat</button></div>
+  </section>
   <iframe id="player" title="DoughnutDude's stream" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
   <iframe id="chat" title="Stream chat"></iframe>
 </div>
 
 <main>
+  <section id="newest" hidden><div class="top"><h2>Newest clips</h2><a href="clips/">See all</a></div><div id="strip"></div></section>
   <div class="grid">
     <a class="tile" id="tip" style="background:var(--sun)" href="https://streamlabs.com/iamdoughnutdude/tip" target="_blank" rel="noopener">
       <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" aria-hidden="true"><path d="M20 34S5 25 5 14.5A7.5 7.5 0 0 1 20 11a7.5 7.5 0 0 1 15 3.5C35 25 20 34 20 34Z"/></svg>
       <b>Send a tip</b><span>It pops up on stream</span></a>
     <a class="tile" id="food" style="background:var(--pink)" href="menu/">
       <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 29a16 16 0 0 1 32 0Z"/><path d="M12 22v.1M20 19v.1M28 22v.1M7 17l3-5 5 1 4-5 5 4 5-1 3 6"/></svg>
-      <b>Drive-Thru</b><span>Pick his next meal</span></a>
+      <b>Drive-Thru</b><span id="foodText">Pick his next meal</span></a>
     <a class="tile" id="discord" style="background:var(--grape)" href="https://discord.gg/gdr4HuF6CH" target="_blank" rel="noopener">
       <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 8h28v19H19l-8 7v-7H6Z"/><path d="M14 17.5v.1M20 17.5v.1M26 17.5v.1"/></svg>
       <b>Discord</b><span>Get stream updates</span></a>
@@ -96,18 +126,63 @@ h2 { font-size: 18px; font-weight: 600; margin: 24px 0 10px; }
 
 <script>
 const CHANNEL = "iamdoughnutdude", host = location.hostname, $ = id => document.getElementById(id);
-$("player").src = `https://player.twitch.tv/?channel=${CHANNEL}&parent=${host}&autoplay=true&muted=true`;
-$("chat").src = `https://www.twitch.tv/embed/${CHANNEL}/chat?parent=${host}&darkpopout`;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const LIVE = `https://player.twitch.tv/?channel=${CHANNEL}&parent=${host}&autoplay=true&muted=true`;
+
+// Three looks: "on" = the stream + chat, "off" = the offline screen, "old" = the last stream, picked on the offline screen.
+let mode = "", lastStream = null, misses = 0, chatOpen = false;
+const src = (id, url) => { if (($(id).getAttribute("src") || "") !== url) url ? $(id).src = url : $(id).removeAttribute("src"); };
+function look(m) {
+  mode = m;
+  $("watch").className = m;
+  $("off").hidden = m !== "off"; $("player").hidden = m === "off"; $("again").hidden = true;
+  $("chat").hidden = m !== "on" && !chatOpen;
+  src("player", m === "on" ? LIVE : m === "old" ? `https://player.twitch.tv/?video=${lastStream}&parent=${host}&autoplay=true` : "");
+  if (!$("chat").hidden) src("chat", `https://www.twitch.tv/embed/${CHANNEL}/chat?parent=${host}&darkpopout`);
+  $("newest").hidden = m === "on" || !$("strip").children.length;
+  $("foodText").textContent = m === "on" ? "Pick his next meal" : "Opens when the stream is on";
+  $("openChat").hidden = chatOpen;
+  fit();
+}
+async function clips() {
+  try {
+    const d = await (await fetch("clips.json?" + Math.floor(Date.now() / 60000))).json();
+    lastStream = /^\d+$/.test(d.streams[0]?.id) ? d.streams[0].id : null;
+    $("last").hidden = !lastStream;
+    $("strip").innerHTML = d.clips.slice(0, 8).map(c => `<a href="clips/#${encodeURIComponent(c.id)}"><img src="${esc(c.thumb)}" alt="" loading="lazy"><b>${esc(c.title || "Clip")}</b><span>Clipped by ${esc(c.by)}</span></a>`).join("");
+    $("newest").hidden = mode === "on" || !d.clips.length;
+  } catch {}
+}
+// true / false, or null when nobody answered (then the normal player shows, which has its own offline picture)
+async function isLive() {
+  try {
+    const r = await fetch("https://decapi.me/twitch/uptime/" + CHANNEL, { cache: "no-store", signal: AbortSignal.timeout(6000) });
+    return r.ok ? !/offline/i.test(await r.text()) : null;
+  } catch { return null; }
+}
+async function check() {
+  if (document.hidden) return;
+  const l = await isLive();
+  if (!mode) { look(l === false ? "off" : "on"); if (mode === "off") clips(); return; }
+  if (l) { misses = 0; if (mode === "off") look("on"); else if (mode === "old") $("again").hidden = false; }
+  else if (l === false && mode === "on" && ++misses >= 3) { misses = 0; look("off"); clips(); }      // (a quick restart isn't the end of the stream)
+  else if (l === false && mode === "old") $("again").hidden = true;
+}
+$("last").onclick = () => { look("old"); scrollTo(0, 0); };
+$("again").onclick = () => { look("on"); scrollTo(0, 0); };
+$("openChat").onclick = () => { chatOpen = true; look(mode); $("chat").scrollIntoView({ block: "center" }); };
+check(); setInterval(check, 60000);
+document.addEventListener("visibilitychange", check);
 
 // On a phone the chat is a tall rectangle down to the bottom of the screen, message box in view (he asked for it longer, 2026-12-27).
 function fit() {
-  if (innerWidth >= 900) return $("chat").style.height = "";
+  if (innerWidth >= 900 || mode !== "on") return $("chat").style.height = "";
   const top = $("chat").offsetTop;
   $("chat").style.height = Math.max(470, Math.min(760, innerHeight - top)) + "px";
 }
 let wide = 0;   // (only when the width changes: the keyboard opening must not shrink the chat)
 addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; fit(); } });
-wide = innerWidth; fit();
+wide = innerWidth;
 
 // "Add to Home Screen": Android has its own button for it, iPhones need the Share menu.
 const store = { get: k => { try { return localStorage[k]; } catch { return null; } }, set: k => { try { localStorage[k] = 1; } catch {} } };

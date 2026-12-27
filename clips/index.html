@@ -163,7 +163,7 @@ function show(id) {
     <div class="under"><div><b>${esc(c.title || day(c.at))}</b><span>Clipped by ${esc(c.by)}, ${esc(day(c.at))}</span></div><a href="https://clips.twitch.tv/${encodeURIComponent(c.id)}" target="_blank" rel="noopener">Share</a><button class="x" data-close aria-label="Close">✕</button></div></div>`;
   $("shade").hidden = false; document.body.style.overflow = "hidden"; $("shade").querySelector(".x").focus();
 }
-function hide() { $("shade").hidden = true; $("shade").innerHTML = ""; document.body.style.overflow = ""; }
+function hide() { $("shade").hidden = true; $("shade").innerHTML = ""; document.body.style.overflow = ""; if (location.hash) history.replaceState(null, "", location.pathname); }
 $("wall").onclick = e => { const b = e.target.closest("[data-clip]"); if (b) show(b.dataset.clip); };
 $("shade").onclick = e => { if (e.target === $("shade") || e.target.closest("[data-close]")) hide(); };
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("shade").hidden) hide(); });
@@ -185,7 +185,7 @@ async function isLive() {
 }
 let timer = 0;
 function again() { clearTimeout(timer); timer = setTimeout(async () => { if (!document.hidden) { await isLive(); await look(); } again(); }, sent ? 20000 : 120000); }
-(async () => { await Promise.race([isLive(), new Promise(r => setTimeout(r, 2500))]); await look(); again(); })();
+(async () => { await Promise.race([isLive(), new Promise(r => setTimeout(r, 2500))]); await look(); again(); if (location.hash.length > 1 && D) show(decodeURIComponent(location.hash.slice(1))); })();
 </script>
 </body>
 </html>
