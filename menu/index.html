@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Pick DoughnutDude's next meal and treat him to it, live on stream.">
+<meta property="og:title" content="Doughnut Drive-Thru"><meta property="og:description" content="Pick DoughnutDude's next meal. He eats it on stream."><meta property="og:image" content="https://iamdoughnutdude.github.io/icon-512.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://decapi.me wss://irc-ws.chat.twitch.tv; frame-src https://www.twitch.tv; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../icon-512.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#1d0a1a">
+<title>Doughnut Drive-Thru</title>
+<style>
+/* The viewer's ordering page. It runs on GitHub and talks to nobody's PC: an order is one line in his Twitch chat. */
+@font-face { font-family: Fredoka; src: url(../Fredoka.ttf); font-weight: 300 700; font-display: swap; }
+:root { --bg: #1d0a1a; --card: #2d1429; --card2: #3b1c36; --line: #55304e; --ink: #fff4fa; --dim: #cfaec4; --pink: #ff5fae; --deep: #2b0f22; --sun: #ffd166; --green: #5fe39a; --teal: #45d6cf; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-padding-top: 74px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.4 Fredoka, "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+
+header { background: var(--pink); color: var(--deep); position: relative; }
+header .wrap { display: flex; align-items: center; gap: 14px; padding-top: 16px; padding-bottom: 8px; }
+header img { width: 66px; }
+header h1 { margin: 0; font-size: clamp(23px, 5.4vw, 36px); line-height: 1.05; font-weight: 700; }
+header p { margin: 3px 0 0; font-size: 15px; }
+.drip { display: block; width: 100%; height: 34px; margin-top: -1px; }
+
+nav { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 8px 0; }
+nav .wrap { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+nav .wrap::-webkit-scrollbar { display: none; }
+nav button { flex: none; padding: 9px 15px; border-radius: 99px; background: var(--card); color: var(--dim); font-weight: 600; }
+nav button.on { background: var(--sun); color: var(--deep); }
+
+h2 { font-size: 22px; margin: 22px 0 10px; font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; }
+.food { background: var(--card); border-radius: 20px; padding: 12px; text-align: left; display: flex; flex-direction: column; position: relative; transition: transform .12s, background .12s; }
+.food:hover { background: var(--card2); }
+.food:active { transform: scale(.97); }
+.food svg { width: 100%; height: 92px; }
+.food b { font-weight: 600; line-height: 1.2; margin: 8px 0 10px; }
+.food span { margin-top: auto; color: var(--sun); font-weight: 600; }
+.food i { position: absolute; top: 10px; right: 10px; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 99px; background: var(--green); color: #06301a; font: 700 15px/28px Fredoka, sans-serif; text-align: center; }
+
+.bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 35%); z-index: 4; }
+.big { width: 100%; max-width: 560px; margin: 0 auto; display: flex; justify-content: center; align-items: center; gap: 10px; padding: 15px 20px; border-radius: 99px; background: var(--pink); color: var(--deep); font-weight: 700; font-size: 18px; text-decoration: none; }
+.big:hover { filter: brightness(1.08); }
+.big:disabled { opacity: .45; cursor: default; filter: none; }
+.big.quiet { background: var(--card2); color: var(--ink); font-size: 16px; padding: 12px 20px; }
+.bar .big { justify-content: space-between; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+
+.shade { position: fixed; inset: 0; background: rgba(12,3,10,.72); z-index: 10; display: grid; place-items: end center; }
+.sheet { width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; background: var(--bg); border-radius: 26px 26px 0 0; padding: 18px 18px calc(20px + env(safe-area-inset-bottom)); }
+@media (min-width: 620px) { .shade { place-items: center; } .sheet { border-radius: 26px; } }
+.sheet h2 { margin: 0 44px 12px 0; }
+.x { float: right; width: 40px; height: 40px; border-radius: 99px; background: var(--card2); font-size: 18px; }
+.sheet > svg { display: block; width: 190px; height: 140px; margin: 0 auto 6px; }
+label { display: block; margin: 14px 0 6px; color: var(--dim); font-size: 15px; }
+input[type=text], textarea { width: 100%; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 11px 13px; }
+textarea { resize: vertical; min-height: 64px; }
+.qty { display: flex; align-items: center; gap: 14px; }
+.qty button { width: 44px; height: 44px; border-radius: 99px; background: var(--card2); font-size: 22px; line-height: 1; }
+.qty b { min-width: 26px; text-align: center; font-size: 20px; }
+.row { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.row svg { width: 60px; height: 46px; flex: none; }
+.row div:nth-of-type(1) { flex: 1; min-width: 0; }
+.row small { color: var(--dim); display: block; overflow-wrap: anywhere; }
+.row .qty { gap: 6px; } .row .qty button { width: 36px; height: 36px; font-size: 18px; } .row .qty b { font-size: 16px; min-width: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { padding: 9px 15px; border-radius: 99px; background: var(--card); border: 2px solid var(--line); font-weight: 600; }
+.chips button.on { background: var(--sun); border-color: var(--sun); color: var(--deep); }
+.sum { margin: 18px 0 14px; }
+.sum p { display: flex; justify-content: space-between; margin: 5px 0; color: var(--dim); }
+.sum p.t { color: var(--ink); font-size: 21px; font-weight: 700; margin-top: 10px; }
+.note { color: var(--dim); font-size: 14px; margin: 10px 0; }
+.err { background: #5a1630; border-radius: 14px; padding: 10px 14px; margin: 12px 0; }
+
+.stage { max-width: 560px; margin: 8px auto 50px; }
+.shut { background: var(--card2); border-radius: 18px; padding: 14px 18px; margin: 10px 0 0; }
+.copy { display: flex; gap: 12px; align-items: center; background: var(--card); border-radius: 18px; padding: 12px 14px; margin: 10px 0; }
+.copy div { flex: 1; } .copy small { color: var(--dim); display: block; } .copy b { font-size: 24px; }
+.copy button { background: var(--card2); border-radius: 99px; padding: 9px 16px; font-weight: 600; }
+.chat { display: block; width: 100%; height: 430px; border: 0; border-radius: 18px; background: #18181b; margin: 12px 0; }
+.code { overflow-wrap: anywhere; font-size: 17px !important; line-height: 1.3; display: block; }
+.steps { list-style: none; margin: 22px 0; padding: 0; }
+.steps li { display: flex; gap: 14px; align-items: center; padding: 0 0 24px; position: relative; color: var(--dim); }
+.steps li::before { content: ""; width: 30px; height: 30px; border-radius: 99px; background: var(--card2); border: 3px solid var(--line); flex: none; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: 30px; bottom: 0; width: 4px; background: var(--line); }
+.steps li.did::before { content: "✓"; background: var(--green); border-color: var(--green); color: #06301a; font-weight: 700; display: grid; place-items: center; }
+.steps li.did::after { background: var(--green) !important; }
+.steps li.did, .steps li.now { color: var(--ink); }
+.steps li.now { font-weight: 700; font-size: 18px; }
+.steps li.now::before { background: var(--pink); border-color: #ffb3d8; }
+@media (prefers-reduced-motion: no-preference) { .steps li.now::before { animation: beat 1.4s infinite; } @keyframes beat { 50% { box-shadow: 0 0 0 9px rgba(255,95,174,.22); } } }
+.list { background: var(--card); border-radius: 18px; padding: 14px 18px; margin: 14px 0; }
+.list p { margin: 4px 0; overflow-wrap: anywhere; } .list small { color: var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap"><a href="../" aria-label="Back to the stream"><img src="../logo.png" alt=""></a><div><h1 id="title">Doughnut Drive-Thru</h1><p id="hello">&nbsp;</p></div></div>
+</header>
+<svg class="drip" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path fill="#ff5fae" d="M0 0H1200V10C1170 10 1168 26 1146 26S1120 8 1090 8 1062 32 1036 32 1010 10 976 10 950 20 930 20 900 6 868 6 842 30 816 30 790 9 752 9 726 22 702 22 676 7 640 7 612 33 586 33 560 10 524 10 498 24 474 24 446 8 412 8 384 29 358 29 332 9 296 9 270 19 248 19 222 6 188 6 160 31 134 31 108 10 74 10 48 21 28 21 10 8 0 8Z"/></svg>
+<nav id="nav" hidden><div class="wrap" id="cats"></div></nav>
+<main class="wrap" id="main"><p class="note">Opening the kitchen…</p></main>
+<div class="bar" id="bar" hidden><button class="big" id="bag"><span id="bagN"></span><span>See the bag</span><span id="bagT"></span></button></div>
+<div class="shade" id="shade" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+const SHOP = {"chat": true, "streamer": "DoughnutDude", "channel": "iamdoughnutdude", "helper": "doughnutdude247", "ver": "77b", "live_only": true, "menu": [{"id": "crunchy-taco", "cat": "Tacos", "name": "Crunchy Taco", "price": 2.29, "art": "taco", "off": false}, {"id": "crunchy-taco-supreme", "cat": "Tacos", "name": "Crunchy Taco Supreme", "price": 3.19, "art": "taco", "off": false}, {"id": "soft-taco", "cat": "Tacos", "name": "Soft Taco", "price": 2.29, "art": "soft", "off": false}, {"id": "soft-taco-supreme", "cat": "Tacos", "name": "Soft Taco Supreme", "price": 3.19, "art": "soft", "off": false}, {"id": "spicy-potato-soft-taco", "cat": "Tacos", "name": "Spicy Potato Soft Taco", "price": 1.39, "art": "soft", "off": false}, {"id": "nacho-cheese-doritos-locos-tacos", "cat": "Tacos", "name": "Nacho Cheese Doritos Locos Tacos", "price": 3.29, "art": "locos", "off": false}, {"id": "nacho-cheese-doritos-locos-tacos-supreme", "cat": "Tacos", "name": "Nacho Cheese Doritos Locos Tacos Supreme", "price": 4.29, "art": "locos", "off": false}, {"id": "cantina-chicken-crispy-taco", "cat": "Tacos", "name": "Cantina Chicken Crispy Taco", "price": 3.69, "art": "taco", "off": false}, {"id": "bean-burrito", "cat": "Burritos", "name": "Bean Burrito", "price": 2.69, "art": "burrito", "off": false}, {"id": "cheesy-bean-and-rice-burrito", "cat": "Burritos", "name": "Cheesy Bean and Rice Burrito", "price": 1.59, "art": "burrito", "off": false}, {"id": "beefy-5-layer-burrito", "cat": "Burritos", "name": "Beefy 5-Layer Burrito", "price": 5.29, "art": "burrito", "off": false}, {"id": "burrito-supreme", "cat": "Burritos", "name": "Burrito Supreme", "price": 6.49, "art": "burrito", "off": false}, {"id": "grilled-cheese-burrito", "cat": "Burritos", "name": "Grilled Cheese Burrito", "price": 6.49, "art": "burrito", "off": false}, {"id": "black-bean-grilled-cheese-burrito", "cat": "Burritos", "name": "Black Bean Grilled Cheese Burrito", "price": 6.49, "art": "burrito", "off": false}, {"id": "cantina-chicken-burrito", "cat": "Burritos", "name": "Cantina Chicken Burrito", "price": 6.99, "art": "burrito", "off": false}, {"id": "crunchwrap-supreme", "cat": "Specialties", "name": "Crunchwrap Supreme", "price": 6.99, "art": "wrap", "off": false}, {"id": "black-bean-crunchwrap-supreme", "cat": "Specialties", "name": "Black Bean Crunchwrap Supreme", "price": 6.39, "art": "wrap", "off": false}, {"id": "cheesy-gordita-crunch", "cat": "Specialties", "name": "Cheesy Gordita Crunch", "price": 6.49, "art": "soft", "off": false}, {"id": "chalupa-supreme", "cat": "Specialties", "name": "Chalupa Supreme", "price": 6.49, "art": "soft", "off": false}, {"id": "black-bean-chalupa-supreme", "cat": "Specialties", "name": "Black Bean Chalupa Supreme", "price": 6.39, "art": "soft", "off": false}, {"id": "mexican-pizza", "cat": "Specialties", "name": "Mexican Pizza", "price": 6.99, "art": "pizza", "off": false}, {"id": "quesarito", "cat": "Specialties", "name": "Quesarito", "price": 5.49, "art": "burrito", "off": false}, {"id": "cheesy-roll-up", "cat": "Specialties", "name": "Cheesy Roll Up", "price": 1.29, "art": "burrito", "off": false}, {"id": "avocado-ranch-chicken-stacker", "cat": "Specialties", "name": "Avocado Ranch Chicken Stacker", "price": 2.99, "art": "quesa", "off": false}, {"id": "cheese-quesadilla", "cat": "Quesadillas", "name": "Cheese Quesadilla", "price": 5.99, "art": "quesa", "off": false}, {"id": "chicken-quesadilla", "cat": "Quesadillas", "name": "Chicken Quesadilla", "price": 6.99, "art": "quesa", "off": false}, {"id": "steak-quesadilla", "cat": "Quesadillas", "name": "Steak Quesadilla", "price": 7.69, "art": "quesa", "off": false}, {"id": "cantina-chicken-rolled-quesadilla", "cat": "Quesadillas", "name": "Cantina Chicken Rolled Quesadilla", "price": 6.89, "art": "burrito", "off": false}, {"id": "birria-dipping-quesadilla", "cat": "Quesadillas", "name": "Birria Dipping Quesadilla", "price": 5.99, "art": "quesa", "off": false}, {"id": "classic-luxe-box", "cat": "Boxes & combos", "name": "Classic Luxe Box", "price": 5.0, "art": "box", "off": false}, {"id": "supreme-luxe-box", "cat": "Boxes & combos", "name": "Supreme Luxe Box", "price": 7.0, "art": "box", "off": false}, {"id": "discovery-luxe-box", "cat": "Boxes & combos", "name": "Discovery Luxe Box", "price": 9.0, "art": "box", "off": false}, {"id": "3-crunchy-tacos-combo", "cat": "Boxes & combos", "name": "3 Crunchy Tacos Combo", "price": 8.99, "art": "taco", "off": false}, {"id": "chicken-quesadilla-combo", "cat": "Boxes & combos", "name": "Chicken Quesadilla Combo", "price": 10.99, "art": "quesa", "off": false}, {"id": "crunchwrap-supreme-combo", "cat": "Boxes & combos", "name": "Crunchwrap Supreme Combo", "price": 11.39, "art": "wrap", "off": false}, {"id": "mexican-pizza-combo", "cat": "Boxes & combos", "name": "Mexican Pizza Combo", "price": 12.99, "art": "pizza", "off": false}, {"id": "2-chicken-chalupas-supreme-combo", "cat": "Boxes & combos", "name": "2 Chicken Chalupas Supreme Combo", "price": 13.89, "art": "soft", "off": false}, {"id": "nachos-bellgrande", "cat": "Nachos & sides", "name": "Nachos BellGrande", "price": 7.39, "art": "nachos", "off": false}, {"id": "chips-and-nacho-cheese-sauce", "cat": "Nachos & sides", "name": "Chips and Nacho Cheese Sauce", "price": 2.99, "art": "nachos", "off": false}, {"id": "nacho-fries", "cat": "Nachos & sides", "name": "Nacho Fries", "price": 2.99, "art": "fries", "off": false}, {"id": "large-nacho-fries", "cat": "Nachos & sides", "name": "Large Nacho Fries", "price": 3.79, "art": "fries", "off": false}, {"id": "cheesy-fiesta-potatoes", "cat": "Nachos & sides", "name": "Cheesy Fiesta Potatoes", "price": 2.99, "art": "bowl", "off": false}, {"id": "black-beans", "cat": "Nachos & sides", "name": "Black Beans", "price": 2.99, "art": "bowl", "off": false}, {"id": "black-beans-and-rice", "cat": "Nachos & sides", "name": "Black Beans and Rice", "price": 3.29, "art": "bowl", "off": false}, {"id": "cinnamon-twists", "cat": "Sweets", "name": "Cinnamon Twists", "price": 1.99, "art": "twists", "off": false}, {"id": "cinnabon-delights-2-pack", "cat": "Sweets", "name": "Cinnabon Delights 2 Pack", "price": 2.99, "art": "delights", "off": false}, {"id": "mtn-dew-baja-blast-large", "cat": "Drinks", "name": "MTN DEW Baja Blast (large)", "price": 3.39, "art": "baja", "off": false}, {"id": "mtn-dew-baja-blast-freeze-large", "cat": "Drinks", "name": "MTN DEW Baja Blast Freeze (large)", "price": 4.39, "art": "freeze", "off": false}, {"id": "baja-blast-dirty-soda-large", "cat": "Drinks", "name": "Baja Blast Dirty Soda (large)", "price": 3.69, "art": "baja", "off": false}, {"id": "pepsi-large", "cat": "Drinks", "name": "Pepsi (large)", "price": 3.39, "art": "cola", "off": false}, {"id": "regular-iced-coffee", "cat": "Drinks", "name": "Regular Iced Coffee", "price": 2.79, "art": "cola", "off": false}], "codes": {"crunchy-taco": "00", "crunchy-taco-supreme": "01", "soft-taco": "02", "soft-taco-supreme": "03", "spicy-potato-soft-taco": "04", "nacho-cheese-doritos-locos-tacos": "05", "nacho-cheese-doritos-locos-tacos-supreme": "06", "cantina-chicken-crispy-taco": "07", "bean-burrito": "08", "cheesy-bean-and-rice-burrito": "09", "beefy-5-layer-burrito": "0a", "burrito-supreme": "0b", "grilled-cheese-burrito": "0c", "black-bean-grilled-cheese-burrito": "0d", "cantina-chicken-burrito": "0e", "crunchwrap-supreme": "0f", "black-bean-crunchwrap-supreme": "0g", "cheesy-gordita-crunch": "0h", "chalupa-supreme": "0i", "black-bean-chalupa-supreme": "0j", "mexican-pizza": "0k", "quesarito": "0l", "cheesy-roll-up": "0m", "avocado-ranch-chicken-stacker": "0n", "cheese-quesadilla": "0o", "chicken-quesadilla": "0p", "steak-quesadilla": "0q", "cantina-chicken-rolled-quesadilla": "0r", "birria-dipping-quesadilla": "0s", "classic-luxe-box": "0t", "supreme-luxe-box": "0u", "discovery-luxe-box": "0v", "3-crunchy-tacos-combo": "0w", "chicken-quesadilla-combo": "0x", "crunchwrap-supreme-combo": "0y", "mexican-pizza-combo": "0z", "2-chicken-chalupas-supreme-combo": "10", "nachos-bellgrande": "11", "chips-and-nacho-cheese-sauce": "12", "nacho-fries": "13", "large-nacho-fries": "14", "cheesy-fiesta-potatoes": "15", "black-beans": "16", "black-beans-and-rice": "17", "cinnamon-twists": "18", "cinnabon-delights-2-pack": "19", "mtn-dew-baja-blast-large": "1a", "mtn-dew-baja-blast-freeze-large": "1b", "baja-blast-dirty-soda-large": "1c", "pepsi-large": "1d", "regular-iced-coffee": "1e"}, "sauces": ["Mild", "Hot", "Fire", "Diablo"], "tips": [0, 10, 15, 20, 25], "rates": {"tax_pct": 8.0, "delivery": 5.99, "service_pct": 15.0, "max_total": 75.0}, "tip_page": "https://streamlabs.com/iamdoughnutdude/tip"};      // menu, prices and rates, put in by publish.py
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const usd = n => "$" + Number(n).toFixed(2);
+
+/* ---- little cartoon foods, drawn here (100 x 80) ---- */
+const O = 'stroke="#2b0f22" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+const cup = (drink, top) => `<path ${O} fill="${drink}" d="M32 24h36l-5 50H37z"/><path fill="#fff" opacity=".35" d="M39 32h6l2 36h-5z"/>${top}<path ${O} fill="none" d="M54 16 60 3h9"/>`;
+const shell = c => `<path ${O} fill="#6fcf5b" d="M14 50q2-10 9-9 1-10 11-8 5-9 14-5 8-6 15 1 10-3 13 6 9 0 10 10z"/><path fill="#ff5a4d" ${O} d="M30 34a5 5 0 1 1 9-3M60 29a5 5 0 1 1 9 5"/><path ${O} fill="${c}" d="M8 66a42 34 0 0 1 84 0q-42 10-84 0z"/>`;
+const ART = {
+  taco: shell("#ffc145") + `<g fill="#d98d1f"><circle cx="34" cy="54" r="2.4"/><circle cx="52" cy="47" r="2.4"/><circle cx="68" cy="57" r="2.4"/><circle cx="48" cy="61" r="2.4"/></g>`,
+  soft: shell("#ffe9c2") + `<g fill="#d9a766"><ellipse cx="36" cy="54" rx="5" ry="3"/><ellipse cx="60" cy="50" rx="6" ry="3.5"/><ellipse cx="52" cy="63" rx="4" ry="2.4"/></g>`,
+  locos: shell("#ff7a1a") + `<g fill="#ffd166"><circle cx="30" cy="58" r="2"/><circle cx="40" cy="48" r="2"/><circle cx="54" cy="55" r="2"/><circle cx="64" cy="47" r="2"/><circle cx="72" cy="60" r="2"/><circle cx="46" cy="64" r="2"/></g>`,
+  burrito: `<g transform="rotate(-20 50 42)"><rect ${O} x="10" y="26" width="80" height="32" rx="16" fill="#ffe9c2"/><path ${O} fill="#ff5fae" d="M46 26h28a16 16 0 0 1 0 32H46l6-8-6-8 6-8z"/><g fill="#d9a766"><ellipse cx="24" cy="38" rx="5" ry="3"/><ellipse cx="34" cy="48" rx="5" ry="3"/></g></g>`,
+  wrap: `<path ${O} fill="#ffdc9e" d="M50 8 84 26v30L50 74 16 56V26z"/><path ${O} fill="none" stroke-width="2.5" d="M50 8 55 38 84 26M55 38l29 18M55 38 50 74M55 38 16 56M55 38 16 26"/><g fill="#d9a766"><ellipse cx="38" cy="26" rx="5" ry="3"/><ellipse cx="66" cy="58" rx="5" ry="3"/><ellipse cx="28" cy="42" rx="4" ry="3"/></g>`,
+  quesa: `<path ${O} fill="#ffb52e" d="M12 62Q30 74 50 65T90 58L88 50 14 54z"/><path ${O} fill="#ffe3ad" d="M12 56Q24 14 80 14q14 18 9 38-40 14-77 4z"/><g stroke="#b9783a" stroke-width="4" stroke-linecap="round"><path d="M34 34l10 16M50 26l11 20M68 22l9 18"/></g>`,
+  pizza: `<ellipse ${O} cx="50" cy="46" rx="42" ry="27" fill="#e8a04a"/><ellipse cx="50" cy="43" rx="34" ry="20" fill="#ffcf4d"/><path ${O} stroke-width="2.5" fill="none" d="M50 23v40M16 43h68"/><g fill="#ff5a4d"><circle cx="34" cy="35" r="5"/><circle cx="66" cy="36" r="5"/><circle cx="38" cy="52" r="5"/><circle cx="65" cy="51" r="5"/></g><g fill="#5bb84a"><circle cx="25" cy="44" r="2.5"/><circle cx="56" cy="31" r="2.5"/><circle cx="74" cy="45" r="2.5"/></g>`,
+  nachos: `<g ${O} fill="#ffc145"><path d="M16 50 30 18l18 30z"/><path d="M36 46 52 10l16 36z"/><path d="M54 50 72 18l14 32z"/></g><path fill="#ff9d1f" d="M26 36q8 10 16-2 8 12 18 0 8 12 16 2l4 14H22z"/><path ${O} fill="#ff5fae" d="M8 48h84l-12 24H20z"/>`,
+  fries: `<g ${O} fill="#ffc145"><path d="M28 48 22 14l9-2 6 34zM40 46V8h9v38zM54 46l5-37 9 1-4 37zM66 48l9-31 8 3-9 30z"/></g><path ${O} fill="#ff5fae" d="M22 38q28 14 56 0l-7 36H29z"/>`,
+  bowl: `<g ${O} fill="#ffd166"><circle cx="30" cy="36" r="9"/><circle cx="48" cy="29" r="10"/><circle cx="67" cy="35" r="10"/></g><path fill="#ff9d1f" d="M26 34q10-12 20-4 12-8 24 5l-6 10H30z"/><path ${O} fill="#ff5fae" d="M10 40h80q-4 32-40 32T10 40z"/>`,
+  twists: `<g fill="none" stroke-linecap="round"><g stroke="#2b0f22" stroke-width="15"><path d="M22 60q10-12 0-22t4-24M46 64q10-12 0-24t4-26M70 60q10-12 0-22t4-24"/></g><g stroke="#d98d4a" stroke-width="9"><path d="M22 60q10-12 0-22t4-24M46 64q10-12 0-24t4-26M70 60q10-12 0-22t4-24"/></g><g stroke="#fff" stroke-width="2.5" stroke-dasharray=".1 7"><path d="M22 60q10-12 0-22t4-24M46 64q10-12 0-24t4-26M70 60q10-12 0-22t4-24"/></g></g>`,
+  delights: `<circle ${O} cx="33" cy="46" r="21" fill="#d98d4a"/><circle ${O} cx="67" cy="46" r="21" fill="#d98d4a"/><g fill="#fff"><circle cx="26" cy="38" r="2"/><circle cx="36" cy="34" r="2"/><circle cx="41" cy="46" r="2"/><circle cx="28" cy="52" r="2"/><circle cx="60" cy="37" r="2"/><circle cx="72" cy="35" r="2"/><circle cx="77" cy="48" r="2"/><circle cx="64" cy="54" r="2"/></g>`,
+  baja: cup("#45d6cf", `<path ${O} fill="#fff" d="M28 16h44v9H28z"/>`),
+  cola: cup("#7a4630", `<path ${O} fill="#fff" d="M28 16h44v9H28z"/>`),
+  freeze: cup("#45d6cf", `<path ${O} fill="#c5fffb" d="M29 25q0-14 12-13 9-10 18 0 12-1 12 13z"/>`),
+  box: `<path ${O} fill="#ff5fae" d="M10 34 50 24l40 10-6 38H16z"/><path ${O} fill="#ff8fc8" d="M10 34 22 12h56l12 22-40 8z"/><path ${O} fill="#ffc145" d="M36 60a14 12 0 0 1 28 0z"/>`,
+};
+const art = k => `<svg viewBox="0 0 100 80" aria-hidden="true">${ART[k] || ART.box}</svg>`;
+
+let S = null, again = false, drawn = "";
+const BAG = "dd-bag", ORDER = "dd-order";
+let bag = { items: [], sauces: [], tip: 20, message: "" }, mine = null;
+try { bag = { ...bag, ...JSON.parse(localStorage.getItem(BAG) || "{}") }; } catch {}
+try { mine = JSON.parse(localStorage.getItem(ORDER) || "null"); } catch {}
+const keepOrder = () => { try { localStorage.setItem(ORDER, JSON.stringify(mine)); } catch {} };
+const keep = () => { try { localStorage.setItem(BAG, JSON.stringify(bag)); } catch {} };
+const item = id => S.menu.find(m => m.id === id);
+const count = () => bag.items.reduce((n, i) => n + i.qty, 0);
+const cents = n => Math.round((n + 1e-9) * 100) / 100;
+function cost() {
+  const r = S.rates, food = cents(bag.items.reduce((n, i) => n + item(i.id).price * i.qty, 0));
+  const tax = cents(food * r.tax_pct / 100), fees = cents(r.delivery + food * r.service_pct / 100), tip = cents(food * bag.tip / 100);
+  return { food, tax, fees, tip, total: cents(food + tax + fees + tip) };
+}
+
+/* ---- the order travels as one line in his Twitch chat; DoughnutDude247 answers there, and this page listens for it ---- */
+function codeFor(no) {
+  const at = i => SHOP.codes[i.id];
+  return `!food ${no}-${SHOP.ver}-${bag.items.map(i => at(i) + i.qty + "-").join("")}s${bag.sauces.map(s => s[0]).join("")}-t${bag.tip}` + (bag.message.trim() ? " " + bag.message.trim().replace(/\s+/g, " ") : "");
+}
+function makeOrder() {
+  const c = cost(), no = "D" + (1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
+  mine = { no, at: Date.now() / 1000, status: "send", code: codeFor(no), cost: c, sauces: bag.sauces, items: bag.items.map(i => ({ name: item(i.id).name, qty: i.qty })) };
+}
+let ws = null, wsWait = 2000;
+const waiting = () => mine && ["send", "new", "said_paid"].includes(mine.status);
+function listen() {
+  if (!waiting()) { ws?.close(); ws = null; return; }
+  if (ws && ws.readyState < 2) return;
+  const w = ws = new WebSocket("wss://irc-ws.chat.twitch.tv");
+  w.onopen = () => { ["NICK justinfan" + (10000 + Math.floor(Math.random() * 80000)), "JOIN #" + SHOP.channel].forEach(x => w.send(x)); };
+  w.onmessage = e => { wsWait = 2000; for (const line of String(e.data).split("\r\n")) { if (line.startsWith("PING")) w.send("PONG :tmi.twitch.tv"); else heard(line); } };
+  w.onclose = () => { if (ws === w) { ws = null; setTimeout(listen, wsWait); wsWait = Math.min(wsWait * 2, 60000); } };
+}
+function heard(line) {
+  const m = line.match(/^(?:@\S+ )?:(\w+)!\S+ PRIVMSG #\w+ :(.*)$/);
+  if (!m || m[1] !== SHOP.helper || !waiting() || !m[2].includes(` ${mine.no} `)) return;
+  const said = m[2].split(` ${mine.no} `)[1], sum = said.match(/^is in! Your total is \$(\d+\.\d\d)/);
+  if (sum) { if (mine.status === "send") { mine.status = "new"; mine.at = Date.now() / 1000; bag = { items: [], sauces: [], tip: bag.tip, message: "" }; keep(); } mine.cost.total = Number(sum[1]); }
+  else if (said.startsWith("is paid")) mine.status = "paid";
+  else if (said.startsWith("was cancelled")) { mine.status = "cancelled"; mine.why = said.slice(14).trim(); }
+  else if (said.startsWith("didn't go through: ") && mine.status === "send") { mine.status = "cancelled"; mine.why = said.slice(19); }
+  else return;
+  keepOrder(); S.order = mine; draw(); listen();
+}
+function take(d) {
+  S = d;
+  const had = bag.items.length;
+  bag.items = bag.items.filter(i => item(i.id));
+  if (bag.items.length !== had) keep();
+  draw();
+}
+
+/* ---- pages ---- */
+const going = o => o && ["send", "new", "said_paid", "paid", "ordered", "way"].includes(o.status);
+function draw(force) {
+  $("title").textContent = S.streamer.replace(/Dude$/, "") + " Drive-Thru";
+  document.title = $("title").textContent;
+  $("hello").textContent = S.chat ? `Pick a meal. ${S.streamer} eats it on stream.` : "";
+  const o = S.order, showOrder = o && !again && (going(o) || Date.now() / 1000 - o.at < 6 * 3600);
+  const now = JSON.stringify([showOrder ? o : 0, S.menu, S.closed, again]);
+  if (now === drawn && !force) return;
+  drawn = now;
+  $("nav").hidden = !!showOrder;
+  if (showOrder) { closeSheet(); drawOrder(o); } else drawMenu();
+  drawBar(!!showOrder);
+}
+function drawBar(hide) {
+  $("bar").hidden = hide || !count();
+  if (!count()) return;
+  $("bagN").textContent = count() + (count() === 1 ? " item" : " items");
+  $("bagT").textContent = usd(cost().food);
+}
+function drawMenu() {
+  const cats = [...new Set(S.menu.map(m => m.cat))];
+  $("cats").innerHTML = cats.map((c, i) => `<button data-cat="${i}" class="${i ? "" : "on"}">${esc(c)}</button>`).join("");
+  $("main").innerHTML = (S.closed ? `<p class="shut">🍩 ${esc(S.closed)} You can still look around.</p>` : "") + cats.map((c, i) => `<section id="c${i}"><h2>${esc(c)}</h2><div class="grid">` +
+    S.menu.filter(m => m.cat === c).map(m => { const n = bag.items.filter(x => x.id === m.id).reduce((a, x) => a + x.qty, 0);
+      return `<button class="food" data-food="${m.id}">${art(m.art)}<b>${esc(m.name)}</b><span>${usd(m.price)}</span>${n ? `<i>${n}</i>` : ""}</button>`; }).join("") + "</div></section>").join("") + `<p class="note" style="margin:34px 0 110px">You pick and pay, then ${esc(S.streamer)} places the real order. This is a fan page. It isn't made by or connected to Taco Bell.</p>`;
+}
+const STEPS = [["new", "Pay for it"], ["said_paid", "Checking your payment came in"], ["paid", "Paid, the food gets ordered"]];
+function drawOrder(o) {
+  const at = STEPS.findIndex(s => s[0] === o.status);
+  const what = `<div class="list">${o.items.map(i => `<p>${i.qty} × ${esc(i.name)}${i.note ? ` <small>${esc(i.note)}</small>` : ""}</p>`).join("")}
+    ${o.sauces.length ? `<p><small>Sauce: ${o.sauces.join(", ")}</small></p>` : ""}<p><b>${usd(o.cost.total)}</b> <small>order ${o.no}</small></p></div>`;
+  let h = "";
+  if (o.status === "cancelled")
+    h = `<h2>This order didn't go through</h2><p>${esc(o.why || "")}</p>${what}<button class="big" data-do="again">Back to the menu</button>`;
+  else if (o.status === "send")
+    h = `<h2>Send your order in chat</h2><p>Copy this line, paste it in ${esc(S.streamer)}'s Twitch chat and send it. You need a Twitch account for this.</p>
+      <div class="copy"><div><small>Your order</small><b class="code">${esc(o.code)}</b></div><button data-copy="${esc(o.code)}">Copy</button></div>
+      <iframe class="chat" title="${esc(S.streamer)}'s Twitch chat" src="https://www.twitch.tv/embed/${SHOP.channel}/chat?parent=${location.hostname}&darkpopout"></iframe>
+      <p class="note"><b>Don't pay yet.</b> DoughnutDude247 answers you in chat, then this page shows how to pay. No answer after a minute? Send the line again.</p>
+      <button class="big quiet" data-do="in">Chat said it's in</button>${what}<button class="big quiet" data-do="drop">Change my order</button>`;
+  else if (o.status === "new")
+    h = `<h2>Last step: pay for it</h2><p>You pay on ${esc(S.streamer)}'s normal tip page. Put in these two things:</p>
+      <div class="copy"><div><small>Amount</small><b>${usd(o.cost.total)}</b></div><button data-copy="${o.cost.total.toFixed(2)}">Copy</button></div>
+      <div class="copy"><div><small>Message</small><b>Food ${o.no}</b></div><button data-copy="Food ${o.no}">Copy</button></div>
+      <p class="note">The message is how ${esc(S.streamer)} knows the money is for this food. This order waits 30 minutes for you.</p>
+      <a class="big" href="${esc(S.tip_page)}" target="_blank" rel="noopener noreferrer">Open the tip page</a><p></p>
+      <button class="big quiet" data-do="paid">I paid it</button>${what}<button class="big quiet" data-do="drop">I changed my mind</button>`;
+  else {
+    const done = o.status === "paid";
+    h = `<h2>${done ? `Paid! Thank you for feeding ${esc(S.streamer)} 🍩` : o.status === "said_paid" ? "Got it! Your order is in 🌮" : "Your order is moving 🌮"}</h2>
+      <ol class="steps">${STEPS.slice(1).map(([, t], i) => `<li class="${done || i + 1 < at ? "did" : i + 1 === at ? "now" : ""}">${t}</li>`).join("")}</ol>${what}
+      ${done ? '<button class="big" data-do="again">Back to the menu</button>' : '<p class="note">DoughnutDude247 says it in chat when your payment is found.</p>'}`;
+  }
+  $("main").innerHTML = `<div class="stage">${h}<div id="oops"></div></div>`;
+}
+
+/* ---- sheets ---- */
+let lastFocus = null;
+function openSheet(html) { if ($("shade").hidden) lastFocus = document.activeElement; $("sheet").innerHTML = html; $("shade").hidden = false; document.body.style.overflow = "hidden"; $("sheet").scrollTop = 0; $("sheet").querySelector(".x")?.focus({ preventScroll: true }); }
+function closeSheet() { if ($("shade").hidden) return; $("shade").hidden = true; document.body.style.overflow = ""; lastFocus?.isConnected && lastFocus.focus({ preventScroll: true }); }
+let pick = null;
+function openFood(id) {
+  const m = item(id); pick = { id, qty: 1 };
+  openSheet(`<button class="x" data-do="close" aria-label="Close">✕</button><h2>${esc(m.name)}</h2>${art(m.art)}
+    <label>How many?</label><div class="qty"><button data-do="less" aria-label="One less">−</button><b id="fq">1</b><button data-do="more" aria-label="One more">+</button></div>
+    <p></p><button class="big" data-do="add" id="fadd">Add to bag · ${usd(m.price)}</button>`);
+}
+function openBag(err) {
+  if (!count()) { closeSheet(); draw(true); return; }
+  const c = cost(), over = c.total > S.rates.max_total, top = $("shade").hidden ? 0 : $("sheet").scrollTop;
+  openSheet(`<button class="x" data-do="close" aria-label="Close">✕</button><h2>The bag</h2>
+    ${bag.items.map((i, n) => { const m = item(i.id); return `<div class="row">${art(m.art)}<div>${esc(m.name)}${i.note ? `<small>${esc(i.note)}</small>` : ""}<small>${usd(m.price * i.qty)}</small></div>
+      <div class="qty"><button data-row="${n}" data-by="-1" aria-label="One less ${esc(m.name)}">−</button><b>${i.qty}</b><button data-row="${n}" data-by="1" aria-label="One more ${esc(m.name)}">+</button></div></div>`; }).join("")}
+    <label>Sauce packets</label><div class="chips">${S.sauces.map(s => `<button data-sauce="${s}" aria-pressed="${bag.sauces.includes(s)}" class="${bag.sauces.includes(s) ? "on" : ""}">${s}</button>`).join("")}</div>
+    <label>Tip for the driver</label><div class="chips">${S.tips.map(t => `<button data-tip="${t}" aria-pressed="${bag.tip === t}" class="${bag.tip === t ? "on" : ""}">${t ? t + "%" : "None"}</button>`).join("")}</div>
+    <label for="msg">Anything to change? (goes in chat with your order)</label><input id="msg" type="text" maxlength="100" placeholder="No onions, which drink…" value="${esc(bag.message)}">
+    <div class="sum"><p><span>Food</span><span>${usd(c.food)}</span></p><p><span>Tax</span><span>${usd(c.tax)}</span></p><p><span>Delivery and fees</span><span>${usd(c.fees)}</span></p><p><span>Driver tip</span><span>${usd(c.tip)}</span></p>
+      <p class="t"><span>Total</span><span>${usd(c.total)}</span></p></div>
+    <p class="note">Tax and delivery are a best guess, so the real order can cost a little more or less.</p>
+    ${over ? `<p class="err">One order can be ${usd(S.rates.max_total)} at most. Take something out.</p>` : S.closed ? `<p class="err">${esc(S.closed)}</p>` : ""}${err ? `<p class="err" role="alert">${esc(err)}</p>` : ""}
+    <button class="big" data-do="send" ${over || S.closed ? "disabled" : ""}>Next: send it in chat</button>`);
+  $("sheet").scrollTop = err ? 1e6 : top;
+}
+const toClip = async t => { try { await navigator.clipboard.writeText(t); return true; } catch {} const x = document.createElement("textarea"); x.value = t; x.style.cssText = "position:fixed;opacity:0"; document.body.append(x); x.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} x.remove(); return ok; };
+const saveMsg = () => { if ($("msg") && !$("shade").hidden) { bag.message = $("msg").value; keep(); } };
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) { if (e.target === $("shade")) { saveMsg(); closeSheet(); draw(true); } return; }
+  const d = b.dataset;
+  if (d.cat) { document.querySelectorAll("[data-cat]").forEach(x => x.classList.toggle("on", x === b)); return $("c" + d.cat).scrollIntoView(); }
+  if (d.food) return openFood(d.food);
+  if (b.id === "bag") return openBag();
+  if (d.row) { saveMsg(); const i = bag.items[d.row]; i.qty = Math.min(10, i.qty + Number(d.by)); if (i.qty < 1) bag.items.splice(d.row, 1); keep(); drawBar(false); return openBag(); }
+  if (d.sauce) { saveMsg(); bag.sauces = bag.sauces.includes(d.sauce) ? bag.sauces.filter(s => s !== d.sauce) : [...bag.sauces, d.sauce]; keep(); return openBag(); }
+  if (d.tip) { saveMsg(); bag.tip = Number(d.tip); keep(); return openBag(); }
+  if (d.copy) { const ok = await toClip(d.copy); b.textContent = ok ? "Copied" : "Copy it by hand"; return setTimeout(() => b.textContent = "Copy", 1500); }
+  const o = S?.order;
+  switch (d.do) {
+    case "close": saveMsg(); closeSheet(); return draw(true);
+    case "less": case "more": pick.qty = Math.max(1, Math.min(10, pick.qty + (d.do === "more" ? 1 : -1))); $("fq").textContent = pick.qty; $("fadd").textContent = "Add to bag · " + usd(item(pick.id).price * pick.qty); return;
+    case "add": {
+      const note = "", same = bag.items.find(i => i.id === pick.id && i.note === note);
+      if (same) same.qty = Math.min(10, same.qty + pick.qty); else bag.items.push({ id: pick.id, qty: pick.qty, note });
+      keep(); closeSheet(); return draw(true); }
+    case "again": again = true; draw(true); return scrollTo(0, 0);
+    case "send": saveMsg(); makeOrder(); if (mine.code.length > 480) return openBag("That's too much for one line in chat. Take something out."); again = false; closeSheet(); break;
+    case "in": mine.status = "new"; mine.at = Date.now() / 1000; bag = { items: [], sauces: [], tip: bag.tip, message: "" }; keep(); break;
+    case "paid": mine.status = "said_paid"; break;
+    case "drop": mine = null; break;
+    default: return;
+  }
+  keepOrder(); S.order = mine; draw(true); listen(); scrollTo(0, 0);
+});
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("shade").hidden) { saveMsg(); closeSheet(); draw(true); } });
+addEventListener("scroll", () => { if (!S || $("nav").hidden) return; let on = 0; document.querySelectorAll("section").forEach((s, i) => { if (s.getBoundingClientRect().top < 120) on = i; }); document.querySelectorAll("[data-cat]").forEach((x, i) => x.classList.toggle("on", i === on)); }, { passive: true });
+
+async function look() {
+  if (document.hidden) return;
+  if (mine?.status === "new" && Date.now() / 1000 - mine.at > 1800) { mine.status = "cancelled"; mine.why = "It wasn't paid in time. Already paid? Tell " + SHOP.streamer + " in chat and say " + mine.no + "."; keepOrder(); }
+  let closed = "";
+  if (SHOP.live_only) try { const r = await (await fetch("https://decapi.me/twitch/uptime/" + SHOP.channel, { cache: "no-store" })).text(); if (/offline/i.test(r)) closed = `The kitchen opens when ${SHOP.streamer} is live.`; } catch {}   // (no answer = let chat decide)
+  if (!$("shade").hidden) { S.closed = closed; return; }
+  take({ ...SHOP, closed, order: mine });
+  listen();
+}
+take({ ...SHOP, closed: "", order: mine }); look(); setInterval(look, 60000);
+document.addEventListener("visibilitychange", look);
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Twitch only allows its player at 400x300 or bigger, so narrower phones lay the page out 400 wide.
+if (screen.width < 400) document.querySelector("meta[name=viewport]").content = "width=400, viewport-fit=cover";
+</script>
+<meta property="og:title" content="DoughnutDude"><meta property="og:description" content="Watch DoughnutDude live, chat, and feed him."><meta property="og:image" content="https://iamdoughnutdude.github.io/icon-512.png">
+<meta name="theme-color" content="#ff5fae">
+<meta name="description" content="Watch DoughnutDude live, chat, and feed him.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DoughnutDude">
+<title>DoughnutDude</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-512.png">
+<style>
+@font-face { font-family: Fredoka; src: url(Fredoka.ttf); font-weight: 300 700; font-display: swap; }
+:root { --bg: #1d0a1a; --card: #2d1429; --card2: #3b1c36; --line: #55304e; --ink: #fff4fa; --dim: #cfaec4; --pink: #ff5fae; --deep: #2b0f22; --sun: #ffd166; --green: #5fe39a; --teal: #45d6cf; --grape: #b78cff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; min-width: 400px; background: var(--bg); color: var(--ink); font: 500 16px/1.35 Fredoka, "Segoe UI", system-ui, sans-serif; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+header { background: var(--pink); color: var(--deep); padding: calc(8px + env(safe-area-inset-top)) 14px 8px; display: flex; align-items: center; gap: 10px; }
+header img { width: 44px; height: 44px; object-fit: contain; }
+header h1 { margin: 0; flex: 1; font-size: 23px; font-weight: 700; line-height: 1; }
+header a { background: var(--deep); color: var(--ink); border-radius: 99px; padding: 9px 15px; font-weight: 600; font-size: 15px; }
+
+#player, #chat { display: block; width: 100%; border: 0; background: #0e0610; }
+#player { height: max(300px, min(56.25vw, 62vh)); }
+#chat { height: 540px; border-bottom: 4px solid var(--pink); }
+
+main { padding: 0 14px; max-width: 760px; margin: 0 auto; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.tile { border-radius: 22px; padding: 14px; min-height: 124px; display: flex; flex-direction: column; color: var(--deep); transition: transform .12s; }
+a.tile:active { transform: scale(.97); }
+.tile svg { width: 40px; height: 40px; margin-bottom: auto; }
+.tile b { font-size: 20px; font-weight: 700; line-height: 1.1; margin-top: 10px; }
+.tile span { font-size: 14px; }
+.soon { background: var(--card); color: var(--dim); border: 2px dashed var(--line); }
+h2 { font-size: 18px; font-weight: 600; margin: 24px 0 10px; }
+.row { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 14px 16px; margin-top: 8px; font-weight: 600; }
+.row:active { background: var(--card2); }
+.row::after { content: "›"; margin-left: auto; color: var(--dim); font-size: 22px; line-height: 1; }
+.row i { width: 12px; height: 12px; border-radius: 99px; }
+#add { background: var(--card2); border-radius: 18px; padding: 14px 16px; margin-top: 16px; display: flex; gap: 12px; align-items: center; font-size: 15px; }
+#add p { margin: 0; flex: 1; }
+#add button { background: var(--sun); color: var(--deep); border-radius: 99px; padding: 10px 14px; font-weight: 700; }
+#add .no { background: none; color: var(--dim); padding: 10px 4px; }
+
+@media (min-width: 900px) {   /* tablets on their side + computers: chat next to the stream */
+  #watch { display: grid; grid-template-columns: 1fr 360px; }
+  #player, #chat { height: min(56vw, 72vh); }
+  .grid { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="">
+  <h1>DoughnutDude</h1>
+  <a href="https://www.twitch.tv/iamdoughnutdude" target="_blank" rel="noopener">Follow</a>
+</header>
+
+<div id="watch">
+  <iframe id="player" title="DoughnutDude's stream" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+  <iframe id="chat" title="Stream chat"></iframe>
+</div>
+
+<main>
+  <div class="grid">
+    <a class="tile" id="tip" style="background:var(--sun)" href="https://streamlabs.com/iamdoughnutdude/tip" target="_blank" rel="noopener">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" aria-hidden="true"><path d="M20 34S5 25 5 14.5A7.5 7.5 0 0 1 20 11a7.5 7.5 0 0 1 15 3.5C35 25 20 34 20 34Z"/></svg>
+      <b>Send a tip</b><span>It pops up on stream</span></a>
+    <a class="tile" id="food" style="background:var(--pink)" href="menu/">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 29a16 16 0 0 1 32 0Z"/><path d="M12 22v.1M20 19v.1M28 22v.1M7 17l3-5 5 1 4-5 5 4 5-1 3 6"/></svg>
+      <b>Drive-Thru</b><span>Pick his next meal</span></a>
+    <a class="tile" id="discord" style="background:var(--grape)" href="https://discord.gg/gdr4HuF6CH" target="_blank" rel="noopener">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 8h28v19H19l-8 7v-7H6Z"/><path d="M14 17.5v.1M20 17.5v.1M26 17.5v.1"/></svg>
+      <b>Discord</b><span>Get stream updates</span></a>
+    <div class="tile soon" id="clips">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="29" r="5"/><circle cx="30" cy="29" r="5"/><path d="M13 25 28 6M27 25 12 6"/></svg>
+      <b>Make a clip</b><span>Coming soon</span></div>
+  </div>
+
+  <div id="add" hidden><p id="addText"></p><button id="addYes" hidden>Add it</button><button class="no" id="addNo" aria-label="Hide this">✕</button></div>
+
+  <h2>More DoughnutDude</h2>
+  <a class="row" href="https://www.youtube.com/@ImDoughnutDude/live" target="_blank" rel="noopener"><i style="background:#ff5a5a"></i>Watch live on YouTube</a>
+  <a class="row" href="https://www.tiktok.com/@imdoughnutdude" target="_blank" rel="noopener"><i style="background:var(--teal)"></i>Clips on TikTok</a>
+</main>
+
+<script>
+const CHANNEL = "iamdoughnutdude", host = location.hostname, $ = id => document.getElementById(id);
+$("player").src = `https://player.twitch.tv/?channel=${CHANNEL}&parent=${host}&autoplay=true&muted=true`;
+$("chat").src = `https://www.twitch.tv/embed/${CHANNEL}/chat?parent=${host}&darkpopout`;
+
+// On a phone the chat is a tall rectangle down to the bottom of the screen, message box in view (he asked for it longer, 2026-12-27).
+function fit() {
+  if (innerWidth >= 900) return $("chat").style.height = "";
+  const top = $("chat").offsetTop;
+  $("chat").style.height = Math.max(470, Math.min(760, innerHeight - top)) + "px";
+}
+let wide = 0;   // (only when the width changes: the keyboard opening must not shrink the chat)
+addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; fit(); } });
+wide = innerWidth; fit();
+
+// "Add to Home Screen": Android has its own button for it, iPhones need the Share menu.
+const store = { get: k => { try { return localStorage[k]; } catch { return null; } }, set: k => { try { localStorage[k] = 1; } catch {} } };
+const installed = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+let ask = null;
+function offer(text, button) {
+  if (installed || store.get("dd-add-no")) return;
+  $("addText").textContent = text; $("addYes").hidden = !button; $("add").hidden = false;
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; offer("Put DoughnutDude on your Home Screen, like an app.", true); });
+$("addYes").onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; $("add").hidden = true; };
+$("addNo").onclick = () => { store.set("dd-add-no"); $("add").hidden = true; };
+if (/iPhone|iPad|iPod/.test(navigator.userAgent)) offer("Get it like an app: tap Share, then “Add to Home Screen”.", false);
+</script>
+</body>
+</html>

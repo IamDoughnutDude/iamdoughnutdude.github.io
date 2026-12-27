@@ -1,0 +1,5 @@
+{
+  "name": "DoughnutDude", "short_name": "DoughnutDude", "description": "Watch live, chat, and feed him.",
+  "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#1d0a1a", "theme_color": "#ff5fae",
+  "icons": [{ "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
