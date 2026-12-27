@@ -42,7 +42,6 @@ a.tile:active { transform: scale(.97); }
 .tile svg { width: 40px; height: 40px; margin-bottom: auto; }
 .tile b { font-size: 20px; font-weight: 700; line-height: 1.1; margin-top: 10px; }
 .tile span { font-size: 14px; }
-.soon { background: var(--card); color: var(--dim); border: 2px dashed var(--line); }
 h2 { font-size: 18px; font-weight: 600; margin: 24px 0 10px; }
 .row { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 14px 16px; margin-top: 8px; font-weight: 600; }
 .row:active { background: var(--card2); }
@@ -83,9 +82,9 @@ h2 { font-size: 18px; font-weight: 600; margin: 24px 0 10px; }
     <a class="tile" id="discord" style="background:var(--grape)" href="https://discord.gg/gdr4HuF6CH" target="_blank" rel="noopener">
       <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 8h28v19H19l-8 7v-7H6Z"/><path d="M14 17.5v.1M20 17.5v.1M26 17.5v.1"/></svg>
       <b>Discord</b><span>Get stream updates</span></a>
-    <div class="tile soon" id="clips">
+    <a class="tile" id="clips" style="background:var(--teal)" href="clips/">
       <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="29" r="5"/><circle cx="30" cy="29" r="5"/><path d="M13 25 28 6M27 25 12 6"/></svg>
-      <b>Make a clip</b><span>Coming soon</span></div>
+      <b>Make a clip</b><span>Your name goes on it</span></a>
   </div>
 
   <div id="add" hidden><p id="addText"></p><button id="addYes" hidden>Add it</button><button class="no" id="addNo" aria-label="Hide this">✕</button></div>

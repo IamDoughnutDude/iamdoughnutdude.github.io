@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Twitch only allows its player at 400x300 or bigger, so narrower phones lay the page out 400 wide.
+if (screen.width < 400) document.querySelector("meta[name=viewport]").content = "width=400, viewport-fit=cover";
+</script>
+<meta name="description" content="Clip DoughnutDude's best moments. Your name goes on them.">
+<meta property="og:title" content="DoughnutDude clips"><meta property="og:description" content="Clip DoughnutDude's best moments. Your name goes on them."><meta property="og:image" content="https://iamdoughnutdude.github.io/icon-512.png">
+<meta name="theme-color" content="#ff5fae">
+<title>DoughnutDude clips</title>
+<link rel="icon" href="../icon-512.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+/* Clips by viewers. Twitch makes and hosts them; clips.json (viewer_clips.py) says who clipped what. */
+@font-face { font-family: Fredoka; src: url(../Fredoka.ttf); font-weight: 300 700; font-display: swap; }
+:root { --bg: #1d0a1a; --card: #2d1429; --card2: #3b1c36; --line: #55304e; --ink: #fff4fa; --dim: #cfaec4; --pink: #ff5fae; --deep: #2b0f22; --sun: #ffd166; --green: #5fe39a; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; min-width: 400px; background: var(--bg); color: var(--ink); font: 500 16px/1.4 Fredoka, "Segoe UI", system-ui, sans-serif; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 14px; }
+header { background: var(--pink); color: var(--deep); }
+header .wrap { display: flex; align-items: center; gap: 14px; padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 8px; }
+header img { width: 62px; display: block; }
+h1 { margin: 0; font-size: clamp(25px, 5.4vw, 36px); line-height: 1.05; font-weight: 700; }
+header p { margin: 3px 0 0; font-size: 15px; }
+.drip { display: block; width: 100%; height: 34px; margin-top: -1px; }
+h2 { font-size: 22px; margin: 26px 0 10px; font-weight: 600; }
+p { margin: 8px 0; }
+.dim { color: var(--dim); font-size: 15px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 10px 0; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; padding: 9px 15px; border-radius: 99px; background: var(--card); color: var(--dim); font-weight: 600; }
+.chips button.on { background: var(--sun); color: var(--deep); }
+.make { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 18px; } #side { min-width: 0; }
+#player { height: max(300px, min(56vw, 60vh)); background: #0e0610; margin: 0 -14px; }
+#player iframe { display: block; width: 100%; height: 100%; border: 0; }
+label { display: block; margin: 12px 0 6px; color: var(--dim); font-size: 15px; }
+input { width: 100%; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 17px; }
+.big { width: 100%; margin-top: 12px; padding: 15px 20px; border-radius: 99px; background: var(--pink); color: var(--deep); font-weight: 700; font-size: 18px; }
+.quiet { background: var(--card2); color: var(--ink); font-size: 16px; padding: 12px 20px; }
+.copy { background: var(--card); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+.copy code { flex: 1; font: 700 17px/1.3 Fredoka, sans-serif; overflow-wrap: anywhere; }
+.copy button { background: var(--sun); color: var(--deep); border-radius: 99px; padding: 11px 18px; font-weight: 700; }
+#chat { display: block; width: 100%; height: 430px; border: 0; border-radius: 18px; background: #18181b; }
+#news { background: var(--green); color: #06301a; border-radius: 16px; padding: 12px 16px; font-weight: 600; margin-top: 14px; width: 100%; text-align: left; }
+.clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px 12px; }
+.clip { background: none; padding: 0; text-align: left; align-self: start; }
+.clip div { position: relative; border-radius: 16px; overflow: hidden; background: var(--card); aspect-ratio: 16 / 9; }
+.clip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.clip i { position: absolute; right: 8px; bottom: 8px; background: rgba(20,6,17,.82); border-radius: 8px; padding: 1px 7px; font-style: normal; font-size: 14px; }
+.clip em { position: absolute; left: 8px; top: 8px; background: var(--green); color: #06301a; border-radius: 99px; padding: 1px 10px; font-style: normal; font-weight: 700; font-size: 14px; }
+.clip b { display: block; font-weight: 600; line-height: 1.25; margin: 8px 2px 1px; overflow-wrap: anywhere; }
+.clip span { display: block; margin: 0 2px; font-size: 14px; color: var(--sun); }
+#shade { position: fixed; inset: 0; z-index: 5; background: rgba(12,3,10,.86); display: grid; place-items: center; }
+.show { width: min(100vw, 960px); background: var(--bg); }
+.show iframe { display: block; width: 100%; height: max(300px, min(56.25vw, 540px)); border: 0; background: #000; }
+.show .under { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
+.show .under div { flex: 1; } .show b { display: block; font-size: 18px; } .show span { color: var(--sun); }
+.show a, .x { background: var(--card2); border-radius: 99px; padding: 11px 16px; text-decoration: none; font-weight: 600; flex: none; }
+@media (min-width: 860px) { .make { grid-template-columns: 1fr 330px; align-items: start; } #player { margin: 0; height: 380px; border-radius: 18px; overflow: hidden; } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="../" aria-label="Back to the stream"><img src="../logo.png" alt=""></a><div><h1>Clips</h1><p>Catch a good moment. Your name goes on it.</p></div></div></header>
+<svg class="drip" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path fill="#ff5fae" d="M0 0H1200V10C1170 10 1168 26 1146 26S1120 8 1090 8 1062 32 1036 32 1010 10 976 10 950 20 930 20 900 6 868 6 842 30 816 30 790 9 752 9 726 22 702 22 676 7 640 7 612 33 586 33 560 10 524 10 498 24 474 24 446 8 412 8 384 29 358 29 332 9 296 9 270 19 248 19 222 6 188 6 160 31 134 31 108 10 74 10 48 21 28 21 10 8 0 8Z"/></svg>
+<div class="wrap">
+  <section id="maker" hidden>
+    <h2 style="margin-top:12px">Make a clip</h2>
+    <div class="chips" id="from" role="group" aria-label="Which stream"></div>
+    <div class="make">
+      <div id="player"></div>
+      <div id="side">
+        <div id="step1">
+          <p id="how"></p>
+          <div class="chips" id="long" role="group" aria-label="How long"></div>
+          <label for="name">Name your clip</label>
+          <input id="name" type="text" maxlength="60" placeholder="What happened?" autocomplete="off">
+          <p class="dim" id="oops" role="alert" hidden></p>
+          <button class="big" id="go"></button>
+        </div>
+        <div id="step2" hidden>
+          <p>Copy this line, paste it in DoughnutDude's Twitch chat and send it. You need a Twitch account for this.</p>
+          <div class="copy"><code id="line"></code><button id="copy">Copy</button></div>
+          <iframe id="chat" title="DoughnutDude's Twitch chat"></iframe>
+          <p class="dim">After you send it, your clip shows up further down in about two minutes.</p>
+          <button class="big quiet" id="more">Make another one</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <button id="news" hidden>A new clip just came in. Tap to watch it.</button>
+  <h2>Clipped by you all</h2>
+  <div class="clips" id="wall"></div>
+  <p class="dim" id="none" hidden></p>
+</div>
+<div id="shade" hidden></div>
+<script src="https://player.twitch.tv/js/embed/v1.js"></script>
+<script>
+const CHANNEL = "iamdoughnutdude", $ = id => document.getElementById(id), host = location.hostname;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const LIVE_SECS = 60;
+let D = null, live = false, from = null, secs = 30, player = null, sent = false, known = null, fresh = new Set();
+
+const day = at => new Date(at).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+function streams() {      // two streams on one day also get their time
+  const days = D.streams.map(s => day(s.at));
+  return D.streams.map((s, i) => ({ id: s.id, name: days.filter(d => d === days[i]).length > 1 ? days[i] + ", " + new Date(s.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : days[i] }));
+}
+function drawMaker() {
+  const list = [...(live ? [{ id: "live", name: "Live now" }] : []), ...streams()];
+  $("maker").hidden = !D.open || !list.length;
+  if ($("maker").hidden) { if (player) { $("player").innerHTML = ""; player = null; from = null; } return; }
+  if (!list.some(s => s.id === from)) pick(list[0].id);
+  $("from").innerHTML = list.map(s => `<button data-from="${esc(s.id)}" class="${s.id === from ? "on" : ""}" aria-pressed="${s.id === from}">${esc(s.name)}</button>`).join("");
+  $("long").hidden = from === "live";
+  $("long").innerHTML = [15, 30, 45, 60].map(n => `<button data-long="${n}" class="${n === secs ? "on" : ""}" aria-pressed="${n === secs}">${n} seconds</button>`).join("");
+  $("how").textContent = from === "live" ? "Did something good just happen? Clip it before it's gone." : "Play to the end of the good part, then press the button.";
+  $("go").textContent = from === "live" ? "Clip the last minute" : `Clip the last ${secs} seconds`;
+}
+function pick(id) {
+  from = id; step(1);
+  $("player").innerHTML = "";
+  player = null;
+  if (!window.Twitch) return;
+  player = new Twitch.Player("player", { ...(id === "live" ? { channel: CHANNEL, muted: true } : { video: id, muted: false }), autoplay: id === "live", parent: [host], width: "100%", height: "100%" });
+}
+function step(n, line) {
+  $("step1").hidden = n !== 1; $("step2").hidden = n !== 2; $("oops").hidden = true;
+  if (n === 2) { $("line").textContent = line; $("copy").textContent = "Copy"; if (!$("chat").src) $("chat").src = `https://www.twitch.tv/embed/${CHANNEL}/chat?parent=${host}&darkpopout`; sent = true; again(); }
+}
+function oops(t) { $("oops").textContent = t; $("oops").hidden = false; }
+$("go").onclick = () => {
+  const name = $("name").value.trim().replace(/\s+/g, " ");
+  if (from === "live") return step(2, ("!clip " + name).trim());
+  const at = Math.floor(player?.getCurrentTime?.() || 0);
+  if (at < secs) return oops(at ? `That's only ${at} seconds in. Play a little further or pick a shorter clip.` : "Press play first and go to the good part.");
+  player.pause();
+  step(2, `!vodclip ${from} ${at} ${secs} ${name}`.trim());
+};
+$("name").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("line").textContent); $("copy").textContent = "Copied"; }
+  catch { getSelection().selectAllChildren($("line")); $("copy").textContent = "Selected"; }
+};
+$("more").onclick = () => { $("name").value = ""; step(1); };
+$("from").onclick = e => { const b = e.target.closest("[data-from]"); if (b && b.dataset.from !== from) { pick(b.dataset.from); drawMaker(); } };
+$("long").onclick = e => { const b = e.target.closest("[data-long]"); if (b) { secs = Number(b.dataset.long); $("oops").hidden = true; drawMaker(); } };
+
+function drawWall() {
+  $("wall").innerHTML = D.clips.map(c => `<button class="clip" data-clip="${esc(c.id)}"><div><img src="${esc(c.thumb)}" alt="" loading="lazy">${fresh.has(c.id) ? "<em>New</em>" : ""}<i>${c.secs}s</i></div><b>${esc(c.title || day(c.at))}</b><span>Clipped by ${esc(c.by)}</span></button>`).join("");
+  $("none").hidden = D.clips.length > 0; $("none").textContent = "No clips yet. Make the first one!";
+}
+function show(id) {
+  const c = D.clips.find(c => c.id === id); if (!c) return;
+  if (player) player.pause();
+  $("shade").innerHTML = `<div class="show" role="dialog" aria-label="${esc(c.title || "Clip")}"><iframe src="https://clips.twitch.tv/embed?clip=${encodeURIComponent(c.id)}&parent=${host}&autoplay=true" allow="autoplay; fullscreen" allowfullscreen title="Clip"></iframe>
+    <div class="under"><div><b>${esc(c.title || day(c.at))}</b><span>Clipped by ${esc(c.by)}, ${esc(day(c.at))}</span></div><a href="https://clips.twitch.tv/${encodeURIComponent(c.id)}" target="_blank" rel="noopener">Share</a><button class="x" data-close aria-label="Close">✕</button></div></div>`;
+  $("shade").hidden = false; document.body.style.overflow = "hidden"; $("shade").querySelector(".x").focus();
+}
+function hide() { $("shade").hidden = true; $("shade").innerHTML = ""; document.body.style.overflow = ""; }
+$("wall").onclick = e => { const b = e.target.closest("[data-clip]"); if (b) show(b.dataset.clip); };
+$("shade").onclick = e => { if (e.target === $("shade") || e.target.closest("[data-close]")) hide(); };
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("shade").hidden) hide(); });
+$("news").onclick = () => { $("news").hidden = true; const id = D.clips.find(c => fresh.has(c.id))?.id; if (id) show(id); };
+
+async function look() {
+  try {
+    const r = await fetch("../clips.json?" + Math.floor(Date.now() / 15000), { cache: "no-store" });
+    if (!r.ok) throw 0;
+    const was = JSON.stringify(D); D = await r.json();
+    if (known) for (const c of D.clips) if (!known.has(c.id)) { fresh.add(c.id); $("news").hidden = false; }
+    known = new Set(D.clips.map(c => c.id));
+    if (was !== JSON.stringify(D)) drawWall();
+  } catch { if (!D) { $("none").hidden = false; $("none").textContent = "The clips didn't load. Try again in a minute."; return; } }
+  drawMaker();
+}
+async function isLive() {
+  try { live = !/offline/i.test(await (await fetch("https://decapi.me/twitch/uptime/" + CHANNEL, { cache: "no-store" })).text()); } catch {}
+}
+let timer = 0;
+function again() { clearTimeout(timer); timer = setTimeout(async () => { if (!document.hidden) { await isLive(); await look(); } again(); }, sent ? 20000 : 120000); }
+(async () => { await Promise.race([isLive(), new Promise(r => setTimeout(r, 2500))]); await look(); again(); })();
+</script>
+</body>
+</html>
