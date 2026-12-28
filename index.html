@@ -60,6 +60,9 @@ header a { background: var(--deep); color: var(--ink); border-radius: 99px; padd
 main { padding: 0 14px; max-width: 760px; margin: 0 auto; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
 .tile { border-radius: 22px; padding: 14px; min-height: 124px; display: flex; flex-direction: column; color: var(--deep); transition: transform .12s; }
+.tile.wide { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 14px; }
+.tile.wide svg { margin: 0; flex: none; }
+.tile.wide b { margin-top: 0; display: block; }
 a.tile:active { transform: scale(.97); }
 .tile svg { width: 40px; height: 40px; margin-bottom: auto; }
 .tile b { font-size: 20px; font-weight: 700; line-height: 1.1; margin-top: 10px; }
@@ -115,6 +118,9 @@ h2 { font-size: 18px; font-weight: 600; margin: 24px 0 10px; }
     <a class="tile" id="clips" style="background:var(--teal)" href="clips/">
       <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="29" r="5"/><circle cx="30" cy="29" r="5"/><path d="M13 25 28 6M27 25 12 6"/></svg>
       <b>Make a clip</b><span>Your name goes on it</span></a>
+    <a class="tile wide" id="gift" style="background:var(--green)" href="https://throne.com/iamdoughnutdude" target="_blank" rel="noopener">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 13h30v7H5ZM8 20h24v15H8ZM20 13v22"/><path d="M20 13c-3-8-11-9-11-4 0 4 6 4 11 4ZM20 13c3-8 11-9 11-4 0 4-6 4-11 4Z"/></svg>
+      <div><b>Send a gift</b><span>Buy him something on Throne</span></div></a>
   </div>
 
   <div id="add" hidden><p id="addText"></p><button id="addYes" hidden>Add it</button><button class="no" id="addNo" aria-label="Hide this">✕</button></div>
